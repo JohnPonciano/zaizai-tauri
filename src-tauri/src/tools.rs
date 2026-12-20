@@ -438,13 +438,32 @@ pub fn normalize_http_url(raw: &str) -> Option<String> {
         || bare.rsplit('.').next().map(|l| l.len() == 1).unwrap_or(false) && !bare.contains('.')
         || host.ends_with(".local")
         || host.ends_with(".internal")
-        || bare.parse::<std::net::IpAddr>().map(|ip| ip.is_private() || ip.is_loopback() || ip.is_link_local() || ip.is_unspecified()).unwrap_or(false);
+        || bare.parse::<std::net::IpAddr>().map(ip_is_local).unwrap_or(false);
     if is_local && parsed.scheme() == "https" {
         let mut http = parsed.clone();
         let _ = http.set_scheme("http");
         return Some(http.to_string());
     }
     Some(parsed.to_string())
+}
+
+fn ip_is_local(ip: std::net::IpAddr) -> bool {
+    match ip {
+        std::net::IpAddr::V4(v4) => {
+            let o = v4.octets();
+            v4.is_loopback() || v4.is_unspecified()
+                || o[0] == 10
+                || (o[0] == 172 && (16..=31).contains(&o[1]))
+                || (o[0] == 192 && o[1] == 168)
+                || (o[0] == 169 && o[1] == 254)
+        }
+        std::net::IpAddr::V6(v6) => {
+            let seg = v6.segments();
+            v6.is_loopback() || v6.is_unspecified()
+                || (seg[0] & 0xfe00) == 0xfc00
+                || (seg[0] & 0xffc0) == 0xfe80
+        }
+    }
 }
 
 pub fn seen_dirs(v: &HashSet<String>) -> Vec<String> {

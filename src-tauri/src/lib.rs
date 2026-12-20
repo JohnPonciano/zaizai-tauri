@@ -39,7 +39,7 @@ impl Shared {
         s.authorized(self.token.lock().await.is_some())
     }
 
-    async fn sync_connection(&self) {
+    async fn sync_connection(self: &Arc<Self>) {
         if self.settings.lock().await.paused {
             self.pause_gen.fetch_add(1, Ordering::SeqCst);
             self.browsers.set_all_agents_paused().await;
@@ -145,8 +145,8 @@ fn apply_autostart(s: &settings::Settings) -> Result<(), String> {
 }
 
 #[command]
-async fn get_state(shared: State<'_, Arc<Shared>>) -> Value {
-    app_state(&shared).await
+async fn get_state(shared: State<'_, Arc<Shared>>) -> Result<Value, String> {
+    Ok(app_state(&shared).await)
 }
 
 #[command]
@@ -261,17 +261,17 @@ fn poll_device_login(shared: Arc<Shared>, device_code: String, user_code: String
 }
 
 #[command]
-async fn start_login(shared: State<'_, Arc<Shared>>) -> Value {
+async fn start_login(shared: State<'_, Arc<Shared>>) -> Result<Value, String> {
     let waiting = shared.device_login.lock().await.get("waiting").and_then(|v| v.as_bool()).unwrap_or(false);
     if !waiting {
         shared.login_cancel.store(false, Ordering::SeqCst);
         poll_device_login(shared.inner().clone(), String::new(), String::new(), false);
     }
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]
-async fn cancel_login(shared: State<'_, Arc<Shared>>) -> Value {
+async fn cancel_login(shared: State<'_, Arc<Shared>>) -> Result<Value, String> {
     shared.login_cancel.store(true, Ordering::SeqCst);
     {
         let mut s = shared.settings.lock().await;
@@ -280,11 +280,11 @@ async fn cancel_login(shared: State<'_, Arc<Shared>>) -> Value {
         shared.persist(&s);
     }
     *shared.device_login.lock().await = json!({ "waiting": false, "userCode": "", "error": null });
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]
-async fn logout(shared: State<'_, Arc<Shared>>) -> Value {
+async fn logout(shared: State<'_, Arc<Shared>>) -> Result<Value, String> {
     shared.login_cancel.store(true, Ordering::SeqCst);
     let token = shared.token.lock().await.take();
     settings::token_set("");
@@ -307,11 +307,11 @@ async fn logout(shared: State<'_, Arc<Shared>>) -> Value {
                 .send().await;
         });
     }
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]
-async fn pick_workspace(shared: State<'_, Arc<Shared>>, location: Option<String>) -> Value {
+async fn pick_workspace(shared: State<'_, Arc<Shared>>, location: Option<String>) -> Result<Value, String> {
     let preset = match location.as_deref() {
         Some("documents") => dirs::document_dir(),
         Some("downloads") => dirs::download_dir(),
@@ -333,22 +333,22 @@ async fn pick_workspace(shared: State<'_, Arc<Shared>>, location: Option<String>
             shared.persist(&s);
         }
     }
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]
-async fn remove_workspace(shared: State<'_, Arc<Shared>>, path: String) -> Value {
+async fn remove_workspace(shared: State<'_, Arc<Shared>>, path: String) -> Result<Value, String> {
     {
         let mut s = shared.settings.lock().await;
         s.workspaces.retain(|w| w != &path);
         shared.persist(&s);
     }
     shared.sync_connection().await;
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]
-async fn save_permissions(shared: State<'_, Arc<Shared>>, value: Value) -> Value {
+async fn save_permissions(shared: State<'_, Arc<Shared>>, value: Value) -> Result<Value, String> {
     {
         let mut s = shared.settings.lock().await;
         s.allow_shell = value.get("allowShell").and_then(|v| v.as_bool()).unwrap_or(false);
@@ -359,22 +359,22 @@ async fn save_permissions(shared: State<'_, Arc<Shared>>, value: Value) -> Value
             let _ = tx.send(packet.to_string());
         }
     }
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]
-async fn check_access(shared: State<'_, Arc<Shared>>) -> Value {
+async fn check_access(shared: State<'_, Arc<Shared>>) -> Result<Value, String> {
     let s = shared.settings.lock().await.clone();
     let mut folders = Vec::new();
     for path in &s.workspaces {
         let ok = tools::fs_list(&s, &json!({ "path": path })).is_ok();
         folders.push(json!({ "path": path, "ok": ok }));
     }
-    json!({
+    Ok(json!({
         "browser": browser::browser_name(),
         "folders": folders,
         "paired": shared.token.lock().await.is_some(),
-    })
+    }))
 }
 
 #[command]
@@ -438,14 +438,14 @@ async fn set_paused(shared: State<'_, Arc<Shared>>, value: bool) -> Result<Value
 }
 
 #[command]
-async fn set_autostart(shared: State<'_, Arc<Shared>>, value: bool) -> Value {
+async fn set_autostart(shared: State<'_, Arc<Shared>>, value: bool) -> Result<Value, String> {
     {
         let mut s = shared.settings.lock().await;
         s.auto_start = value;
         shared.persist(&s);
         let _ = apply_autostart(&s);
     }
-    app_state(&shared).await
+    Ok(app_state(&shared).await)
 }
 
 #[command]

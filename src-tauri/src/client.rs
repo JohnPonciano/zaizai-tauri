@@ -2,6 +2,7 @@ use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use std::time::Duration;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::http::Request as HttpRequest;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::tools::{self, RpcError, R};
@@ -87,7 +88,7 @@ pub async fn run(shared: std::sync::Arc<Shared>) {
         };
         let server_url = shared.settings.lock().await.server_url.clone();
         *shared.status.lock().await = "connecting".to_string();
-        let request = http::Request::builder()
+        let request = HttpRequest::builder()
             .uri(ws_url(&server_url))
             .header("X-Desktop-Token", &token)
             .header("X-Desktop-Version", env!("CARGO_PKG_VERSION"))
