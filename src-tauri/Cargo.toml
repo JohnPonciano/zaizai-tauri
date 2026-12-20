@@ -1,0 +1,36 @@
+[package]
+name = "zaizai-desktop"
+version = "0.3.0"
+description = "ZaiZai no seu computador: os bots usam o Chrome/Edge local e os recursos autorizados."
+authors = ["XUNSEEN"]
+edition = "2021"
+
+[lib]
+name = "zaizai_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "blocking"] }
+dirs = "5"
+rfd = "0.15"
+opener = "0.7"
+arboard = "3"
+base64 = "0.22"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+keyring = "3"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
+[profile.release]
+panic = "abort"

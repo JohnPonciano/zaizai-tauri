@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZaiZai — este computador</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">Z</span>
+      <span><strong>ZaiZai</strong><small>este computador</small></span>
+    </div>
+    <nav aria-label="Seções deste computador">
+      <div class="workspace-label">Neste computador</div>
+      <button type="button" class="nav-link" data-section="overview" aria-current="page">Visão geral</button>
+      <button type="button" class="nav-link" data-section="folders">Pastas liberadas</button>
+      <button type="button" class="nav-link" data-section="resources">Recursos</button>
+      <button type="button" class="nav-link" data-section="account">Sua conta</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="side-status"><span id="side-dot"></span><span id="side-status">Verificando…</span></div>
+      <div class="side-status" style="padding-top:0"><span id="version"></span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span id="page-title">Visão geral</span>
+      <span class="data-label"><span id="top-dot"></span><b id="top-status" style="font-weight:500">Verificando…</b></span>
+    </div>
+    <div class="scroll">
+      <div class="inner">
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <section data-panel="overview">
+          <h1>Visão geral</h1>
+          <p class="lead">Este é o app do ZaiZai neste computador. As conversas ficam na sua conta; o trabalho local roda aqui, só nos acessos que você liberar.</p>
+
+          <div class="banner hidden" id="server-banner"><p id="server-message"></p></div>
+
+          <div class="banner hidden" id="paused-banner">
+            <p><strong style="color:inherit">Este computador está pausado.</strong> Os bots estão usando a nuvem e nada roda aqui.</p>
+            <button id="resume-btn" type="button" class="primary">Retomar uso neste PC</button>
+          </div>
+
+          <div class="card hidden" id="login-card">
+            <h2>Conecte sua conta</h2>
+            <p>Entre com a sua conta ZaiZai. O navegador abre para login e autorização — sem copiar código nenhum. Entrar <strong>não</strong> libera este PC sozinho: a autorização é o passo seguinte, logo abaixo.</p>
+            <div class="row">
+              <button id="ov-login" type="button" class="primary">Entrar com a minha conta</button>
+              <button id="cancel-login-overview" type="button" class="secondary hidden">Cancelar login</button>
+            </div>
+            <p id="login-message" role="status" style="margin-top:12px"></p>
+          </div>
+
+          <div class="card hidden" id="consent-card">
+            <h2>Autorizar este computador</h2>
+            <p>Escolha as pastas e os recursos nas seções ao lado e confirme aqui. Nada é liberado no disco inteiro — só o que você selecionar.</p>
+            <label class="option"><input id="confirm" type="checkbox" /><span><strong>Autorizo o navegador local dos meus bots e os recursos selecionados.</strong><small>Posso pausar a qualquer momento pela bandeja ou revogar a autorização aqui mesmo.</small></span></label>
+            <div class="row" style="margin-top:16px">
+              <button id="authorize-btn" type="button" class="primary" disabled>Autorizar este computador</button>
+              <button type="button" class="secondary cloud-only-btn">Usar somente a nuvem</button>
+              <button id="open-web-cloud" type="button" class="secondary">Abrir o ZaiZai</button>
+            </div>
+          </div>
+
+          <div class="hidden" id="authorized-view">
+            <div class="card">
+              <h2>Este computador está autorizado</h2>
+              <ul id="summary"></ul>
+              <div class="row" style="margin-top:16px">
+                <button id="d-open-web" type="button" class="primary">Abrir o ZaiZai</button>
+                <button id="check-access" type="button" class="secondary">Verificar acessos</button>
+                <button type="button" class="secondary cloud-only-btn">Usar somente a nuvem</button>
+              </div>
+              <div id="verification" role="status"></div>
+            </div>
+            <div class="card">
+              <h2>Uso deste PC</h2>
+              <label class="option"><input id="d-paused" type="checkbox" /><span><strong>Pausar este computador</strong><small>Os bots voltam para a nuvem até você retomar.</small></span></label>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="folders" class="hidden">
+          <h1>Pastas liberadas</h1>
+          <p class="lead">Só estas pastas podem ser lidas e usadas pelos bots. Nada fora delas é acessível, nem com atalhos ou links simbólicos. Você pode revogar qualquer pasta a qualquer momento.</p>
+          <div class="card">
+            <h2>Adicionar pasta</h2>
+            <div class="row">
+              <button type="button" class="secondary" data-folder="documents">Documentos…</button>
+              <button type="button" class="secondary" data-folder="downloads">Downloads…</button>
+              <button type="button" class="secondary" data-folder="desktop">Área de Trabalho…</button>
+              <button type="button" class="secondary" data-folder="">Outra pasta…</button>
+            </div>
+            <p class="muted" style="margin-top:10px">Cada botão abre o seletor do sistema. Só a pasta confirmada é adicionada.</p>
+            <div id="folders"></div>
+          </div>
+        </section>
+
+        <section data-panel="resources" class="hidden">
+          <h1>Recursos</h1>
+          <p class="lead">O que os bots podem usar além do navegador. Tudo opcional, tudo reversível aqui.</p>
+          <div class="card">
+            <h2>Navegador e sistemas da sua rede</h2>
+            <p id="browser">Verificando Chrome/Edge…</p>
+            <p class="muted">Cada bot usa um perfil separado no navegador instalado. Entre nos seus sistemas pelo perfil do bot; o app não importa o seu perfil pessoal do Chrome.</p>
+            <label class="option"><input id="allow-clipboard" type="checkbox" /><span><strong>Ler a área de transferência</strong><small>Permite ler o texto que você copiou. Pode conter informações sensíveis.</small></span></label>
+            <label class="option"><input id="allow-shell" type="checkbox" /><span><strong>Permitir terminal · avançado</strong><small>Desligado por padrão. Comandos podem alterar o computador e seguem a aprovação do chat. A pasta de trabalho não é uma sandbox para comandos.</small></span></label>
+          </div>
+          <div class="card">
+            <h2>O que o app faz hoje</h2>
+            <ul>
+              <li>Navega no Chrome/Edge local e acessa sistemas da sua rede.</li>
+              <li>Lê, procura e cria arquivos nas pastas liberadas.</li>
+              <li>Abre arquivos/programas e usa terminal, quando permitido e aprovado.</li>
+            </ul>
+            <p style="margin-top:12px"><strong>Ainda não é controle visual completo do Windows.</strong> O app não opera qualquer programa por mouse e teclado.</p>
+          </div>
+        </section>
+
+        <section data-panel="account" class="hidden">
+          <h1>Sua conta</h1>
+          <p class="lead">A conta conectada e os dados deste computador.</p>
+          <div class="card">
+            <h2>Conta ZaiZai</h2>
+            <p id="account-message">O navegador vai abrir para você entrar e autorizar este computador. Não precisa copiar nenhum código.</p>
+            <span id="account-badge" class="data-label hidden"><span></span>Conta conectada</span>
+            <div class="row" style="margin-top:14px">
+              <button id="login" type="button" class="primary">Entrar com a minha conta</button>
+              <button id="cancel-login" type="button" class="secondary hidden">Cancelar login</button>
+              <button id="logout" type="button" class="secondary hidden">Sair desta conta</button>
+            </div>
+            <p id="login-message-account" role="status" style="margin-top:12px"></p>
+          </div>
+          <div class="card">
+            <h2>Sistema</h2>
+            <ul id="d-system"></ul>
+            <label class="option"><input id="d-autostart" type="checkbox" /><span><strong>Iniciar com o sistema</strong><small>Abre minimizado na bandeja ao ligar o PC — vale também no modo somente nuvem.</small></span></label>
+            <div class="row" style="margin-top:16px">
+              <button id="d-update" type="button" class="secondary">Procurar atualizações</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
