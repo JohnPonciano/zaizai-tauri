@@ -1,7 +1,6 @@
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use std::time::Duration;
-use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::Request as HttpRequest;
 use tokio_tungstenite::tungstenite::Message;
 
@@ -94,7 +93,7 @@ pub async fn run(shared: std::sync::Arc<Shared>) {
             .header("X-Desktop-Version", env!("CARGO_PKG_VERSION"))
             .body(());
         let connect_result = match request {
-            Ok(req) => tokio_tungstenite::connect_async(req.into_client_request()).await,
+            Ok(req) => tokio_tungstenite::connect_async(req).await,
             Err(e) => Err(tokio_tungstenite::tungstenite::Error::Io(std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string()))),
         };
         let (mut ws, _) = match connect_result {
